@@ -115,11 +115,12 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 
 	// P4: gate the claims/earners list to members (+ admins) when a membership
 	// achievement is configured. When unset (`!gatingActive`) the list stays open
-	// to any logged-in user, preserving today's behavior.
+	// to any logged-in user. Anonymous visitors never get it: the claims API it
+	// fetches from requires a session, so offering it would only produce a 401.
 	const gatingActive = membershipAchievementId(locals.org) !== null;
 	const canViewClaimsList =
-		!gatingActive ||
-		(!!locals.session?.user &&
+		!!locals.session?.user &&
+		(!gatingActive ||
 			(await isMember({
 				user: {
 					id: locals.session.user.id,
