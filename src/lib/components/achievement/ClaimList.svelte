@@ -72,12 +72,17 @@
 		loading = true;
 		const res = await fetch(getFetchUrl(pageToFetch));
 		if (!res.ok) {
+			// Dismissable: the layout pins notifications over the nav, so an error the
+			// user cannot close would block navigation on an otherwise working page.
 			try {
 				const errorBody = await res.json();
-				notifications.add(new Notification(errorBody.message, false, 'error'));
+				notifications.add(
+					new Notification(errorBody.message || 'Error fetching data.', true, 'error')
+				);
 			} catch {
-				notifications.add(new Notification('Error fetching data.', false, 'error'));
+				notifications.add(new Notification('Error fetching data.', true, 'error'));
 			}
+			loading = false;
 			return;
 		}
 		const responseJson = await res.json();
